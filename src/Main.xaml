@@ -1,0 +1,247 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="KeyLit" Width="1052" Height="720" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanMinimize" Background="#101216" Foreground="#F3F5F8" FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Lime" Color="#C6F877"/>
+  <SolidColorBrush x:Key="Soft" Color="#9BA2AF"/>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#21252C"/><Setter Property="Foreground" Value="#EEF1F4"/>
+   <Setter Property="BorderBrush" Value="#34383F"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="10,4"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="13"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border x:Name="face" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+      <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="#BADE91"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="face" Property="Opacity" Value="0.7"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="face" Property="Opacity" Value="0.5"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Shell" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Foreground" Value="#AFB4BC"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+   <Setter Property="Width" Value="36"/><Setter Property="Height" Value="32"/><Setter Property="Padding" Value="0"/>
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{StaticResource Soft}"/></Style>
+  <Style x:Key="Label" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="15"/></Style>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="#F0F2F5"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="ComboBoxItem">
+     <Border Background="Transparent" x:Name="wrap" Padding="10,7" CornerRadius="5"><ContentPresenter/></Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{StaticResource Lime}"/></Trigger>
+      <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="wrap" Property="Background" Value="#383E47"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="#F0F2F5"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="ComboBox">
+     <Grid>
+      <ToggleButton x:Name="toggle" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+       <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+        <Border x:Name="edge" Background="#21252C" BorderBrush="#373B44" BorderThickness="1" CornerRadius="9">
+         <Path Stroke="#B5BAC6" StrokeThickness="1.6" Data="M0 0 L5 5 10 0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
+        </Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="edge" Property="BorderBrush" Value="#BADE91"/></Trigger></ControlTemplate.Triggers>
+       </ControlTemplate></ToggleButton.Template>
+      </ToggleButton>
+      <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" Margin="13,0,29,0" VerticalAlignment="Center"/>
+      <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+       <Border Background="#23262D" BorderBrush="#42464E" BorderThickness="1" CornerRadius="9" MinWidth="{TemplateBinding ActualWidth}" Padding="4" Margin="0,3">
+        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+       </Border>
+      </Popup>
+     </Grid>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Rail" TargetType="RepeatButton">
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+    <Grid Background="Transparent"><Border Background="{TemplateBinding Background}" Height="5" CornerRadius="3" VerticalAlignment="Center"/></Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Slider">
+   <Setter Property="Minimum" Value="1"/><Setter Property="Maximum" Value="100"/><Setter Property="Height" Value="30"/>
+   <Setter Property="IsMoveToPointEnabled" Value="True"/><Setter Property="IsSnapToTickEnabled" Value="True"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+    <Grid Background="Transparent">
+     <Track x:Name="PART_Track" Height="24" VerticalAlignment="Center">
+      <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource Rail}" Background="{StaticResource Lime}"/></Track.DecreaseRepeatButton>
+      <Track.Thumb><Thumb Width="16" Height="16"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Stroke="#DFFFA2" StrokeThickness="2" Fill="#B9E667"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource Rail}" Background="#353A43"/></Track.IncreaseRepeatButton>
+     </Track>
+    </Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Border BorderThickness="1" BorderBrush="#383C43">
+  <Viewbox Stretch="Uniform">
+   <Grid Width="1050" Height="718" x:Name="Surface" Background="#101216">
+    <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="218"/><RowDefinition Height="80"/><RowDefinition Height="306"/><RowDefinition Height="50"/></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="828"/><ColumnDefinition Width="222"/></Grid.ColumnDefinitions>
+    <Grid Grid.ColumnSpan="2" Name="Header" Background="Transparent" Margin="26,0,16,0">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Border Background="{StaticResource Lime}" Width="32" Height="32" CornerRadius="10">
+       <Path Data="M0 10 V14 M5 5 V19 M10 0 V24 M15 7 V17 M20 4 V20" StrokeThickness="2.7" Stroke="#16210F" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <TextBlock Margin="10,0,0,0" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"><Run Text="Key"/><Run Text="Lit" Foreground="{StaticResource Lime}"/></TextBlock><TextBlock Foreground="{StaticResource Soft}" Margin="10,4,0,0" Text="2.1" VerticalAlignment="Center" FontSize="12"/>
+     </StackPanel>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+      <Button Name="Scan" Padding="10,5" Background="Transparent" BorderBrush="Transparent" AutomationProperties.Name="Pindai ulang keyboard" ToolTipService.ShowOnDisabled="True">
+       <StackPanel Orientation="Horizontal">
+      <Ellipse Name="Dot" Width="7" Height="7" Fill="#9A9DA1" Margin="0,1,8,0"/>
+      <TextBlock Name="Device" Text="Memeriksa keyboard…" FontSize="13" Foreground="#C3C7CF" VerticalAlignment="Center"/>
+        <Path Stroke="#9BA2AF" StrokeThickness="1.4" Margin="10,0,0,0" VerticalAlignment="Center" Data="M11.5 5 A5.5 5.5 0 1 0 11 9 M11.5 1 V5 H7.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       </StackPanel>
+      </Button>
+      <Rectangle Width="1" Height="19" Fill="#31363F" Margin="10,0,12,0"/>
+      <Button Name="Tray" Style="{StaticResource Shell}" ToolTip="Sembunyikan di area notifikasi" AutomationProperties.Name="Sembunyikan"><Path Stroke="#B8BFCA" StrokeThickness="1.4" Data="M1 1 L6 6 11 1 M1 10 H11"/></Button>
+      <Button Name="Mini" Style="{StaticResource Shell}" ToolTip="Minimalkan" AutomationProperties.Name="Minimalkan"><Path Stroke="#B8BFCA" StrokeThickness="1.4" Data="M0 5 H12"/></Button>
+      <Button Name="Quit" Style="{StaticResource Shell}" ToolTip="Tutup KeyLit" AutomationProperties.Name="Tutup"><Path Stroke="#B8BFCA" StrokeThickness="1.4" Data="M0 0 L11 11 M11 0 L0 11"/></Button>
+     </StackPanel>
+    </Grid>
+    <Border Grid.Row="1" Margin="24,0,10,0" CornerRadius="16" BorderBrush="#30343D" BorderThickness="1">
+     <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1B1E25" Offset="0"/><GradientStop Color="#15181E" Offset="1"/></LinearGradientBrush></Border.Background>
+     <Grid>
+      <Grid Margin="21,13,21,0" VerticalAlignment="Top">
+       <TextBlock Name="Model" Text="Lenovo LOQ / Legion" MaxWidth="570" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Foreground="#D6DAE1" FontSize="13" FontWeight="SemiBold"/>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <TextBlock Name="ViewLabel" Text="Pratinjau" FontSize="13" Foreground="{StaticResource Soft}"/>
+        <TextBlock Text="   /   4 zona" FontSize="13" Foreground="{StaticResource Soft}"/>
+       </StackPanel>
+      </Grid>
+      <Viewbox Margin="3,31,3,4"><Grid Name="BoardHost" Width="796" Height="180"/></Viewbox>
+     </Grid>
+    </Border>
+    <Grid Grid.Row="2" Margin="25,0,10,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="125"/><ColumnDefinition Width="174"/></Grid.ColumnDefinitions>
+     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="1,0,0,0">
+      <StackPanel Name="Bars" Orientation="Horizontal" Height="26" Width="36" VerticalAlignment="Center"/>
+      <StackPanel VerticalAlignment="Center">
+       <TextBlock Name="Status" FontWeight="SemiBold" FontSize="15" MaxWidth="444" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+       <TextBlock Name="Note" Foreground="{StaticResource Soft}" FontSize="13" Margin="0,2,0,0" MaxWidth="444" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"/>
+      </StackPanel>
+     </StackPanel>
+     <Button Grid.Column="1" Name="Profiles" Margin="0,0,12,0" Height="44" ToolTip="Simpan, buka, dan ekspor profil">
+      <StackPanel Orientation="Horizontal"><Path Stroke="#D7DCE4" StrokeThickness="1.4" Data="M0 1 H6 L8 4 H16 V14 H0 Z M1 6 H15" VerticalAlignment="Center" Margin="0,0,9,0"/><TextBlock Text="Profil" FontSize="14"/></StackPanel>
+     </Button>
+     <Button Name="Start" Grid.Column="2" Height="44" VerticalAlignment="Center" Background="{StaticResource Lime}" Foreground="#142009" BorderBrush="{StaticResource Lime}" FontSize="15">
+      <StackPanel Orientation="Horizontal">
+       <Path Name="PlayIcon" Fill="#142009" Data="M0 0 L12 7 0 14 Z" Margin="0,0,10,0" VerticalAlignment="Center"/>
+       <TextBlock Name="StartText" Text="Mulai sinkron" VerticalAlignment="Center"/>
+      </StackPanel>
+     </Button>
+    </Grid>
+    <Border Grid.Row="3" Margin="24,0,10,0" Background="#191C22" BorderBrush="#30343D" BorderThickness="1" CornerRadius="15">
+     <Grid Margin="22,19">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="332"/><ColumnDefinition Width="43"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid>
+       <StackPanel Name="ColorBox">
+        <Grid Height="35"><TextBlock Text="Warna zona" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <ComboBox Name="Palette" Width="145" HorizontalAlignment="Right" AutomationProperties.Name="Palet warna"/>
+        </Grid>
+        <UniformGrid Name="Chips" Height="61" Margin="-3,13,-3,7" Columns="4" Rows="1"/>
+        <Button Name="Global" Height="37" Content="Semua zona" ToolTip="Ganti keempat zona sekaligus"/>
+        <TextBlock Name="SwatchHint" Style="{StaticResource Caption}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+       </StackPanel>
+       <StackPanel VerticalAlignment="Bottom">
+        <Grid>
+         <TextBlock Text="Kecerahan" Style="{StaticResource Label}"/>
+         <TextBlock Name="LightValue" HorizontalAlignment="Right" Foreground="{StaticResource Lime}" FontWeight="SemiBold"/>
+        </Grid>
+        <Slider Name="Light" Margin="0,8,0,0" AutomationProperties.Name="Kecerahan"/>
+        <Grid><TextBlock Text="Redup" Style="{StaticResource Caption}"/><TextBlock HorizontalAlignment="Right" Text="Terang" Style="{StaticResource Caption}"/></Grid>
+       </StackPanel>
+      </Grid>
+      <Rectangle Grid.Column="1" Fill="#343942" Width="1"/>
+      <Grid Grid.Column="2">
+       <Grid Name="MusicPane">
+        <StackPanel>
+         <Grid Height="35">
+          <TextBlock Text="Sumber audio" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+          <ComboBox Name="Source" Width="181" HorizontalAlignment="Right" AutomationProperties.Name="Sumber audio"/>
+         </Grid>
+         <Grid Margin="0,11,0,6"><TextBlock Text="Pemicu cahaya" Style="{StaticResource Label}"/><TextBlock Name="RangeLabel" HorizontalAlignment="Right" Style="{StaticResource Caption}"/></Grid>
+         <UniformGrid Columns="3" Rows="1" Height="36" Margin="-3,0">
+       <Button Name="AllHits" Content="Semua ketukan" Margin="3,0" Padding="2,0" ToolTip="Semua frekuensi termasuk suara tengah"/>
+       <Button Name="Bass" Content="Bass" Margin="3,0" Padding="2,0" ToolTip="Di bawah 180 Hz, seperti kick drum"/>
+       <Button Name="Vocal" Content="Vokal" Margin="3,0" Padding="2,0" ToolTip="Mengikuti pola suara manusia. Instrumen dengan pola serupa kadang ikut memicu lampu."/>
+         </UniformGrid>
+         <TextBlock Text="Efek cahaya" Style="{StaticResource Label}" Margin="0,10,0,6"/>
+        <UniformGrid Rows="1" Columns="3" Height="36" Margin="-3,0,-3,0">
+         <Button Name="Pulse" Margin="3,0"><StackPanel Orientation="Horizontal"><Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Data="M0 8 H4 L7 1 11 15 14 8 H18" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="Denyut"/></StackPanel></Button>
+         <Button Name="Flow" Margin="3,0"><StackPanel Orientation="Horizontal"><Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Data="M0 3 Q4 -1 8 3 T16 3 M0 8 Q4 4 8 8 T16 8 M0 13 Q4 9 8 13 T16 13" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="Alir"/></StackPanel></Button>
+         <Button Name="Spectrum" Margin="3,0"><StackPanel Orientation="Horizontal"><Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Data="M0 12 V6 M5 12 V0 M10 12 V4 M15 12 V8" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="Spektrum"/></StackPanel></Button>
+        </UniformGrid>
+        <TextBlock Name="StyleTip" Style="{StaticResource Caption}" Margin="0,5,0,0"/>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Bottom">
+        <Grid>
+         <TextBlock Text="Sensitivitas" Style="{StaticResource Label}"/>
+         <TextBlock Name="SensValue" HorizontalAlignment="Right" Foreground="{StaticResource Lime}" FontWeight="SemiBold"/>
+        </Grid>
+        <Slider Name="Sens" Margin="0,2,0,0" AutomationProperties.Name="Sensitivitas"/>
+         <TextBlock Name="SensitiveHint" Visibility="Collapsed"/>
+        </StackPanel>
+       </Grid>
+       <StackPanel Name="RGBPane" Visibility="Collapsed">
+        <TextBlock Name="FxTitle" FontSize="19" FontWeight="SemiBold"/>
+        <TextBlock Name="FxHelp" Foreground="#ABB3C0" FontSize="13" Margin="0,4,0,14" TextWrapping="Wrap" LineHeight="18"/>
+        <Grid Name="SpeedRow" Height="55">
+         <TextBlock Name="SpeedName" Style="{StaticResource Label}" Text="Kecepatan"/>
+         <TextBlock Name="SpeedValue" HorizontalAlignment="Right" Foreground="{StaticResource Lime}" FontWeight="SemiBold"/>
+         <Slider Name="Speed" Maximum="10" VerticalAlignment="Bottom" AutomationProperties.Name="Kecepatan"/>
+        </Grid>
+        <Grid Name="DirectionRow" Height="41" Margin="0,4,0,0">
+         <TextBlock Text="Arah" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+         <ComboBox Name="Direction" Width="170" Height="35" HorizontalAlignment="Right" AutomationProperties.Name="Arah"/>
+        </Grid>
+        <StackPanel Name="SweepRow" Margin="0,4,0,0">
+         <Grid Height="39"><TextBlock Text="Pola geser" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+         <ComboBox Name="Swipe" Width="170" Height="35" HorizontalAlignment="Right" AutomationProperties.Name="Pola geser"/></Grid>
+         <CheckBox Name="Black" Foreground="#DEE5ED" Content="Padamkan dulu sebelum warna berikutnya" Margin="0,9,0,0" VerticalContentAlignment="Center" Cursor="Hand"/>
+        </StackPanel>
+        <StackPanel Name="AmbientRow">
+         <Grid><TextBlock Text="Laju sampel" Style="{StaticResource Label}"/><TextBlock Name="FpsText" HorizontalAlignment="Right" Foreground="{StaticResource Lime}"/></Grid>
+         <Slider Name="Fps" Maximum="60" AutomationProperties.Name="Laju sampel layar"/>
+         <Grid Margin="0,6,0,0"><TextBlock Text="Tambahan saturasi" Style="{StaticResource Label}"/><TextBlock Name="BoostText" HorizontalAlignment="Right" Foreground="{StaticResource Lime}"/></Grid>
+         <Slider Name="Boost" Minimum="0" AutomationProperties.Name="Tambahan saturasi"/>
+        </StackPanel>
+        <StackPanel Name="ClipRow">
+         <ComboBox Name="Tracks" Height="36" AutomationProperties.Name="Efek tersimpan"/>
+         <UniformGrid Rows="1" Columns="3" Margin="-3,9,-3,0" Height="36">
+          <Button Name="ImportClip" Content="Impor JSON" Margin="3,0"/><Button Name="ExportClip" Content="Ekspor" Margin="3,0"/><Button Name="RemoveClip" Content="Hapus" Margin="3,0"/>
+         </UniformGrid>
+         <TextBlock Name="TrackInfo" Style="{StaticResource Caption}" Margin="0,10,0,0"/>
+        </StackPanel>
+        <StackPanel Name="FixedRow" Margin="0,12,0,0">
+         <UniformGrid Columns="4" Rows="1" Name="FixedPreview" Height="53" Margin="-2,0"/>
+         <TextBlock Name="FixedNote" Style="{StaticResource Caption}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+       </StackPanel>
+      </Grid>
+     </Grid>
+    </Border>
+    <Border Grid.Row="1" Grid.Column="1" Grid.RowSpan="3" Margin="5,0,24,0" CornerRadius="15" BorderThickness="1" BorderBrush="#30343D" Background="#191C22">
+     <StackPanel Margin="10,12">
+      <TextBlock Text="Pilih efek" Margin="8,2,0,9" FontSize="15" FontWeight="SemiBold"/>
+      <StackPanel Name="SceneList"/>
+     </StackPanel>
+    </Border>
+    <Grid Grid.Row="4" Grid.ColumnSpan="2" Margin="28,0">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path Data="M6 0 L12 2 V7 Q12 11 6 14 Q0 11 0 7 V2 Z M3 7 L5 9 9 5" Stroke="#9BA2AF" StrokeThickness="1.3" VerticalAlignment="Center" Margin="0,0,9,0"/>
+      <TextBlock Text="Pemrosesan lokal · Tanpa mikrofon" Style="{StaticResource Caption}"/>
+     </StackPanel>
+     <TextBlock Text="Jika profil awal tidak terbaca, lampu kembali ke putih redup   ·   Fn + Spasi" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+    </Grid>
+   </Grid>
+  </Viewbox>
+ </Border>
+</Window>

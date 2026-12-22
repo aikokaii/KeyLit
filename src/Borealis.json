@@ -1,0 +1,46 @@
+{
+  "name": "Borealis",
+  "rgb_zones": [
+    {
+      "rgb": [
+        38,
+        240,
+        211
+      ],
+      "enabled": true
+    },
+    {
+      "rgb": [
+        74,
+        145,
+        255
+      ],
+      "enabled": true
+    },
+    {
+      "rgb": [
+        163,
+        89,
+        255
+      ],
+      "enabled": true
+    },
+    {
+      "rgb": [
+        251,
+        77,
+        165
+      ],
+      "enabled": true
+    }
+  ],
+  "effect": {
+    "Swipe": {
+      "mode": "Fill",
+      "clean_with_black": true
+    }
+  },
+  "direction": "Right",
+  "speed": 4,
+  "brightness": "High"
+}

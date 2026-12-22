@@ -1,0 +1,90 @@
+{
+  "name": "Pendar Senja",
+  "should_loop": true,
+  "effect_steps": [
+    {
+      "rgb_array": [
+        72,
+        23,
+        201,
+        43,
+        112,
+        232,
+        45,
+        196,
+        238,
+        7,
+        38,
+        94
+      ],
+      "step_type": "Set",
+      "brightness": 2,
+      "steps": 1,
+      "delay_between_steps": 0,
+      "sleep": 510
+    },
+    {
+      "rgb_array": [
+        225,
+        49,
+        120,
+        250,
+        115,
+        62,
+        247,
+        175,
+        89,
+        121,
+        64,
+        197
+      ],
+      "step_type": "Transition",
+      "brightness": 2,
+      "steps": 64,
+      "delay_between_steps": 32,
+      "sleep": 540
+    },
+    {
+      "rgb_array": [
+        46,
+        13,
+        118,
+        204,
+        43,
+        147,
+        255,
+        103,
+        81,
+        243,
+        66,
+        100
+      ],
+      "step_type": "Transition",
+      "brightness": 2,
+      "steps": 48,
+      "delay_between_steps": 36,
+      "sleep": 450
+    },
+    {
+      "rgb_array": [
+        72,
+        23,
+        201,
+        43,
+        112,
+        232,
+        45,
+        196,
+        238,
+        7,
+        38,
+        94
+      ],
+      "step_type": "Transition",
+      "brightness": 2,
+      "steps": 60,
+      "delay_between_steps": 34,
+      "sleep": 100
+    }
+  ]
+}

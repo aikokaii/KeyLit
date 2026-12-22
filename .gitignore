@@ -1,0 +1,11 @@
+/outputs/
+/src/*.exe
+/src/*.pdb
+/src/*.ico
+/src/*.png
+/src/smoke.txt
+/src/render-error.txt
+.vs/
+*.user
+Thumbs.db
+Desktop.ini
