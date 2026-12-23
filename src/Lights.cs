@@ -41,7 +41,7 @@ namespace KeyLit {
         public static Detection Detect() {
             string ignored;
             try {return Locate(out ignored);}
-            catch(Win32Exception e) {return new Detection("Gagal memeriksa HID  ·  Windows "+e.NativeErrorCode);}
+            catch(Win32Exception e) {return new Detection("HID scan failed  ·  Windows "+e.NativeErrorCode);}
         }
         // The scanner only opens handles with zero access. No feature reports.
         static Detection Locate(out string selected) {
@@ -73,7 +73,7 @@ namespace KeyLit {
                         }
                         if(found!=null) {
                             selected=null;
-                            return new Detection("Lebih dari satu kontroler RGB terdeteksi. Lepas perangkat tambahan.");
+                            return new Detection("Multiple RGB controllers detected. Disconnect additional devices.");
                         }
                         selected=path;
                         found=candidate;
@@ -83,8 +83,8 @@ namespace KeyLit {
                 if(error!=259)throw new Win32Exception(error); // ERROR_NO_MORE_ITEMS
             } finally { SetupDiDestroyDeviceInfoList(set); }
             if(found!=null)return new Detection(found);
-            if(ids.Count!=0)return new Detection("HID RGB 4 zona tidak cocok atau terkunci  ·  "+string.Join(", ",ids));
-            return new Detection("Kontroler RGB 4 zona LOQ atau Legion tidak terdeteksi");
+            if(ids.Count!=0)return new Detection("Incompatible or busy 4-zone RGB device  ·  "+string.Join(", ",ids));
+            return new Detection("No supported LOQ or Legion 4-zone RGB controller detected");
         }
         public Lights() {
             string path;
@@ -94,7 +94,7 @@ namespace KeyLit {
             try {
                 if(h.IsInvalid)throw new Win32Exception(Marshal.GetLastWin32Error());
                 // Recheck the actual handle before attempting any feature I/O.
-                if(!Match(h,result.Device))throw new InvalidOperationException("Kontroler berubah. Pindai ulang keyboard.");
+                if(!Match(h,result.Device))throw new InvalidOperationException("The controller changed. Scan for the keyboard again.");
                 Device=result.Device;
                 handle=h;
             } catch { h.Dispose();throw; }
@@ -113,7 +113,7 @@ namespace KeyLit {
             return CanRestore;
         }
         public static byte[] Frame(int[] rgb) {
-            if(rgb==null||rgb.Length!=4) throw new ArgumentException("Empat zona diperlukan");
+            if(rgb==null||rgb.Length!=4) throw new ArgumentException("Four zones required");
             byte[] b=new byte[33];b[0]=0xcc;b[1]=0x16;b[2]=1;b[3]=1;b[4]=2;
             for(int i=0;i<4;i++) {
                 b[5+i*3]=(byte)(rgb[i]>>16); b[6+i*3]=(byte)(rgb[i]>>8); b[7+i*3]=(byte)rgb[i];
@@ -121,7 +121,7 @@ namespace KeyLit {
             return b;
         }
         void Send(byte[] b) {
-            if(!Valid(b)) throw new ArgumentException("Format RGB tidak valid");
+            if(!Valid(b)) throw new ArgumentException("Invalid RGB format");
             if(last!=null) {
                 bool same=true;
                 for(int i=0;i<b.Length;i++) if(b[i]!=last[i]) {same=false;break;}

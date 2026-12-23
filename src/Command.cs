@@ -14,7 +14,7 @@ namespace KeyLit {
             using(var output=new StreamWriter(Console.OpenStandardOutput()))output.WriteLine(text);
         }
         static int Range(string n,int max){
-            int v; if(!int.TryParse(n,out v)||v<1||v>max)throw new ArgumentException("Nilai di luar rentang 1–"+max);
+            int v; if(!int.TryParse(n,out v)||v<1||v>max)throw new ArgumentException("Enter a value from 1 to "+max);
             return v;
         }
         public static Command Parse(string[] args){
@@ -34,17 +34,16 @@ namespace KeyLit {
                     case "-s":case "--speed":speed=args[++i];break;
                     case "-d":case "--direction":direction=args[++i];break;
                     case "--save":c.Save=Path.GetFullPath(args[++i]);break;
-                    default:throw new ArgumentException("Opsi tidak dikenali. Lihat panduan KeyLit.");
+                    default:throw new ArgumentException("Unknown option. See the KeyLit guide.");
                 }
             }
             if(task=="set"){
                 var o=new Options();
-                if(effect.Equals("Temperature",StringComparison.OrdinalIgnoreCase))effect="Suhu GPU";
-                o.Scene=Array.FindIndex(Motion.Names,n=>n.Equals(effect,StringComparison.OrdinalIgnoreCase));
-                if(o.Scene<0)throw new ArgumentException("Efek tidak dikenali.");
+                o.Scene=Motion.SceneIndex(effect);
+                if(o.Scene<0)throw new ArgumentException("Unknown effect.");
                 if(colors!=null){
                     var a=colors.Split(',').Select(x=>byte.Parse(x)).ToArray();
-                    if(a.Length!=12)throw new ArgumentException("Gunakan 12 komponen RGB.");
+                    if(a.Length!=12)throw new ArgumentException("Enter 12 RGB components.");
                     o.Custom=Enumerable.Range(0,4).Select(i=>ColorMath.RGB(a[3*i],a[3*i+1],a[3*i+2])).ToArray();o.Palette=5;
                 }
                 if(speed!=null)o.Speed=Range(speed,Motion.MaxSpeed(o.Scene));
@@ -52,12 +51,12 @@ namespace KeyLit {
                 o.Brightness=brightness.ToLowerInvariant()=="high"?100:brightness.ToLowerInvariant()=="low"?50:Range(brightness,100);
                 c.Profile=o;
             }else if(task!=""){
-                if(string.IsNullOrEmpty(path))throw new ArgumentException("Sertakan jalur JSON dengan -p.");
+                if(string.IsNullOrEmpty(path))throw new ArgumentException("Specify a JSON file with -p.");
                 c.Profile=Library.Parse(Library.Read(path));
-                if(task=="custom-effect"&&c.Profile.Scene!=14)throw new ArgumentException("Pilih JSON efek kustom.");
+                if(task=="custom-effect"&&c.Profile.Scene!=14)throw new ArgumentException("Choose a custom effect JSON file.");
             }
             if(c.Save!=null){
-                if(c.Profile==null||!c.Save.EndsWith(".json",StringComparison.OrdinalIgnoreCase)||File.Exists(c.Save))throw new IOException("Gunakan nama JSON baru untuk --save.");
+                if(c.Profile==null||!c.Save.EndsWith(".json",StringComparison.OrdinalIgnoreCase)||File.Exists(c.Save))throw new IOException("Use a new .json file name with --save.");
                 Library.Save(c.Save,Library.Profile(c.Profile,Path.GetFileNameWithoutExtension(c.Save)));
             }
             return c;

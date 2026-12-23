@@ -43,13 +43,13 @@ namespace KeyLit {
         public int[] Sample(int boost) {
             Rectangle r=Forms.Screen.PrimaryScreen.Bounds;
             IntPtr source=GetDC(IntPtr.Zero);
-            if(source==IntPtr.Zero)throw new InvalidOperationException("Layar tidak tersedia");
+            if(source==IntPtr.Zero)throw new InvalidOperationException("Display unavailable");
             try {
                 IntPtr target=g.GetHdc();
                 try{
                     SetStretchBltMode(target,4);
                     if(!StretchBlt(target,0,0,map.Width,map.Height,source,r.Left,r.Top,r.Width,r.Height,0x00CC0020))
-                        throw new InvalidOperationException("Warna layar tidak tersedia");
+                        throw new InvalidOperationException("Screen colors unavailable");
                 }finally{g.ReleaseHdc(target);}
             }finally{ReleaseDC(IntPtr.Zero,source);}
             return Reduce(map,boost);
@@ -82,7 +82,7 @@ namespace KeyLit {
             if(!ready)ready=nvmlInit_v2()==0;
             if(!ready || (gpu==IntPtr.Zero&&nvmlDeviceGetHandleByIndex_v2(0,out gpu)!=0)
                     ||nvmlDeviceGetTemperature(gpu,0,out t)!=0 || t<1 || t>125)
-                throw new InvalidOperationException("Sensor NVIDIA tidak tersedia");
+                throw new InvalidOperationException("NVIDIA sensor unavailable");
             return (int)t;
         }
         public void Dispose(){if(ready)nvmlShutdown();ready=false;}
@@ -101,23 +101,31 @@ namespace KeyLit {
     }
 
     sealed class Motion : IDisposable {
-        public static readonly string[] Names={"Musik","Static","Breath","Smooth","Wave","Lightning","AmbientLight","SmoothWave","Swipe","Disco","Christmas","Fade","Ripple","Suhu GPU","Kustom"};
+        public static readonly string[] Names={"Music","Static","Breath","Smooth","Wave","Lightning","AmbientLight","SmoothWave","Swipe","Disco","Christmas","Fade","Ripple","GPU Temperature","Custom"};
+        public static int SceneIndex(string label) {
+            // Accept both 4JX identifiers and names exported by older KeyLit versions.
+            if(string.Equals(label,"Musik",StringComparison.OrdinalIgnoreCase))return 0;
+            if(string.Equals(label,"Kustom",StringComparison.OrdinalIgnoreCase))return 14;
+            if(string.Equals(label,"Temperature",StringComparison.OrdinalIgnoreCase)
+                ||string.Equals(label,"Suhu GPU",StringComparison.OrdinalIgnoreCase))return 13;
+            return Array.FindIndex(Names,n=>string.Equals(n,label,StringComparison.OrdinalIgnoreCase));
+        }
         public static readonly string[] Tips={
-            "Pilih sumber audio dan pemicu cahaya.",
-            "Empat zona menyala tetap sesuai warna pilihanmu.",
-            "Keempat zona meredup dan menyala perlahan.",
-            "Seluruh keyboard berganti warna mengikuti spektrum.",
-            "Pelangi bergerak ke kiri atau kanan melintasi keyboard.",
-            "Kilatan singkat muncul acak mengikuti warna tiap zona.",
-            "Warna empat bagian layar utama diproses lokal saat efek aktif. Gambar tidak disimpan.",
-            "Empat warna pelangi bergeser dengan transisi halus.",
-            "Geser warna pilihanmu atau isi zona satu demi satu.",
-            "Satu zona berganti warna secara acak tiap langkah.",
-            "Pola merah, hijau, emas, dan biru berganti otomatis.",
-            "Cahaya memudar saat laptop tidak digunakan dan kembali saat ada aktivitas.",
-            "Riak menyebar saat mengetik. Di luar KeyLit, riak bermula di tengah.",
-            "Warna mengikuti suhu GPU NVIDIA. Sensor aktif hanya selama efek berjalan.",
-            "Putar urutan warna dari berkas efek JSON. Impor lewat tombol di bawah."};
+            "Choose an audio source, frequency bands and a lighting style.",
+            "Keep all four zones lit in your chosen colors.",
+            "Slowly fade all four zones in and out.",
+            "Cycle the entire keyboard through the color spectrum.",
+            "Move a rainbow across the keyboard in either direction.",
+            "Flash each zone at random in its own color.",
+            "Match four areas of your main display. KeyLit processes colors locally and saves no images.",
+            "Blend four rainbow colors as they move across the keyboard.",
+            "Slide your colors across the keyboard or fill one zone at a time.",
+            "Change one random zone to a new color at each step.",
+            "Alternate patterns of red, green, gold and blue.",
+            "Dim the keyboard after a period of inactivity. Resume on input.",
+            "Send out a ripple as you type. Outside KeyLit, it starts in the middle.",
+            "Show NVIDIA GPU temperature in color. The sensor runs only while the effect is active.",
+            "Play a sequence of colors. Import a JSON effect or try the built-in example."};
         public static bool UsesColor(int f){return f==0||f==1||f==2||f==5||f==8||f==11||f==12;}
         public static bool Directional(int f){return f==4||f==7||f==8;}
         public static bool WithSpeed(int f){return f==2||f==3||f==4||f==5||f==7||f==8||f==9||f==10||f==11||f==12;}
@@ -167,7 +175,7 @@ namespace KeyLit {
             double seconds=(now-origin)/1000.0;
             old=now;phase+=dt*(.34+.255*speed);
             bool right=opt.Direction==1;
-            Note=Names[fx]+"  ·  4 zona";
+            Note=Names[fx]+"  ·  4 zones";
             switch(fx) {
                 case 1: Array.Copy(pal,result,4);break;
                 case 2:
@@ -189,7 +197,7 @@ namespace KeyLit {
                         else for(int i=0;i<4;i++)ambient[i]=ColorMath.Mix(ambient[i],sample[i],.66);
                         next=now+1000/Math.Max(1,opt.Rate);
                     }
-                    Array.Copy(ambient,result,4);Note="Layar utama  ·  "+opt.Rate+" FPS";break;
+                    Array.Copy(ambient,result,4);Note="Main display  ·  "+opt.Rate+" FPS";break;
                 case 7:case 8:
                     Sweep(result,fx==7?wave:pal,phase*(opt.Swipe==1?2.4:1.1),right,opt.Swipe==1,opt.Clear);break;
                 case 9:
@@ -204,7 +212,7 @@ namespace KeyLit {
                     int delay=20/speed;
                     double idle=preview?seconds%4+delay-1.5:Activity.Idle(Activity.Last())/1000.0;
                     for(int i=0;i<4;i++)result[i]=Options.Scale(pal[i],1-Ease((idle-delay)/.86));
-                    Note="Redup setelah "+delay+" detik";break;
+                    Note="Dim after "+delay+" s";break;
                 case 12:
                     uint stamp=preview?0:Activity.Last();Point pos=preview?Point.Empty:Activity.Pointer();
                     if(preview?now>=next:stamp!=last&&pos==pointer) {
@@ -220,17 +228,17 @@ namespace KeyLit {
                         }
                         result[i]=Options.Scale(pal[i],strength);
                     }
-                    Note="Ketik untuk membuat riak";break;
+                    Note="Type to create a ripple";break;
                 case 13:
                     if(!preview&&now>=next){
                         if(sensor==null)sensor=new Thermometer();degree=sensor.Read();next=now+1800;
                     }
                     for(int i=0;i<4;i++)result[i]=Thermal(preview?34+16*i:degree);
-                    Note=preview?"Skala suhu":"GPU NVIDIA  ·  "+degree+" °C";break;
+                    Note=preview?"Temperature scale":"NVIDIA GPU  ·  "+degree+" °C";break;
                 case 14:
                     var t=opt.Track;
                     result=t.At(now-origin,out Completed);
-                    Note=t.name+(Completed?"  ·  Selesai":"");break;
+                    Note=t.name+(Completed?"  ·  Finished":"");break;
             }
             for(int i=0;i<4;i++)result[i]=Options.Scale(result[i],opt.Brightness*.01);
             return result;

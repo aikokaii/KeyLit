@@ -1,67 +1,91 @@
-# KeyLit
+# KeyLit 2.2.0
 
-Kontrol lampu **RGB empat zona** di keyboard Lenovo LOQ dan Legion. Atur warna tiap zona, sinkronkan cahaya dengan ketukan musik, atau ikuti warna di layar. KeyLit berjalan di Windows 11 x64 dan memproses audio secara lokal.
+Control a four-zone RGB keyboard on a Lenovo LOQ or Legion laptop. Sync the lights to music, set a different color for each zone, or match the edges of your screen.
 
-**[Unduh KeyLit.exe](https://github.com/aikokaii/KeyLit/releases/latest/download/KeyLit.exe)** · [Paket portabel v2.1.0](https://github.com/aikokaii/KeyLit/releases/download/v2.1.0/KeyLit-2.1-Portable.zip) · [Semua rilis](https://github.com/aikokaii/KeyLit/releases) · [Cek kompatibilitas](#kompatibilitas) · [Build dari source](#build-dari-source)
+**[Download KeyLit.exe](https://github.com/aikokaii/KeyLit/releases/download/v2.2.0/KeyLit.exe)** · [Portable ZIP](https://github.com/aikokaii/KeyLit/releases/download/v2.2.0/KeyLit-2.2.0-Portable.zip) · [Release notes](https://github.com/aikokaii/KeyLit/releases/tag/v2.2.0)
 
-![KeyLit menampilkan efek Swipe dengan empat zona warna, pilihan arah, kecepatan dan kecerahan](docs/preview.png)
+Windows 11 x64 · .NET Framework 4.8 or later · [Compatible keyboards](#compatibility) · [Build from source](#build-from-source)
 
-## Mulai dalam satu menit
+![KeyLit showing Swipe with four zone colors, speed, direction and brightness controls](docs/preview.png)
 
-1. Unduh **KeyLit.exe** dan jalankan langsung. Kalau ingin mencoba profil dan animasi contoh, unduh paket portabel lalu ekstrak ZIP terlebih dahulu.
-2. Periksa indikator di kanan atas. Saat **Keyboard terdeteksi** berwarna hijau, nama laptop dan ID kontroler muncul di atas gambar keyboard. Membuka aplikasi tanpa argumen hanya menampilkan pratinjau.
-3. Pilih **Static**, klik kotak warna **1–4** atau **Semua zona**, lalu klik **Terapkan**. Atur kecerahan dan pilih **Jalankan efek**.
-4. Klik **Hentikan** untuk berhenti. Jika pengaturan awal tidak dapat dibaca, KeyLit mengembalikan lampu ke putih redup. Gunakan **Fn + Spasi** untuk memilih profil bawaan laptop.
+## Quick start
 
-Gunakan satu aplikasi pengendali RGB pada satu waktu. Untuk mempertahankan animasi sambil menutup tampilan, klik tombol panah di kanan atas. Klik ikon KeyLit di area notifikasi untuk membuka kembali.
+1. Download **KeyLit.exe** to run the app on its own, or extract the **Portable ZIP** for the guide and sample files. Exit any running copy from the system tray before opening **KeyLit.exe**.
+2. Look for **Keyboard detected** in the upper right. The keyboard preview shows your laptop model and controller ID. Opening the app without command-line arguments leaves the lights unchanged.
+3. Select **Music** and click **Start sync**, or select **Static**, choose a color and click **Run effect**.
+4. Click **Stop** to restore the previous lighting profile. If KeyLit could not read that profile, the lights return to dim white. Press **Fn + Space** to cycle through the laptop's built-in presets.
 
-## Musik
+Use one RGB controller app at a time. To keep an effect running in the background, click the down arrow at the top right. Click the KeyLit icon in the system tray to reopen the window.
 
-Pilih **Musik** di panel kanan, lalu pilih sumber audio.
+## Music
 
-| Sumber | Kapan digunakan |
+Choose **All audio** for games, browsers and other apps, **Spotify desktop** to isolate the Spotify app, or **Demo 120 BPM** to try the lights with a silent test signal.
+
+Pick a lighting style below the frequency bands. You can switch styles, bands and sensitivity while music is playing.
+
+| Style | What you see |
 | --- | --- |
-| **Semua audio** | Untuk YouTube, browser, game, pemutar musik, dan suara aplikasi lain di laptop. Jika Windows hanya menyediakan audio dari perangkat keluaran default, KeyLit menampilkan **Output utama**. |
-| **Spotify desktop** | Untuk mengikuti aplikasi Spotify yang berjalan di laptop. Gunakan **Semua audio** kalau mendengarkan lewat browser. |
-| **Demo 120 BPM** | Untuk mencoba efek dengan ketukan simulasi tanpa memutar suara. |
+| **Pulse** | All four zones brighten together. Each zone keeps its own color. |
+| **Flow** | A highlight moves one zone to the right on each beat, from 1 through 4 and back to 1. Each zone keeps its color. A fading trail follows the highlight, with a dim glow during silence. |
+| **Color Shift** | All four zones pulse together as the colors move one position to the right on each beat. Try the Sunset palette to see the rotation. If every zone has the same color, this looks like Pulse. |
 
-Pilih **Semua ketukan**, **Bass**, atau **Vokal**, pilih **Denyut**, **Alir**, atau **Spektrum**, lalu klik **Mulai sinkron**. Coba sensitivitas **55%** untuk awal. Turunkan jika lampu terlalu sering menyala. Mode Vokal memperkirakan pola harmonik suara manusia sehingga instrumen dengan pola serupa juga bisa memicunya.
-
-![Demo mode Musik dengan pemicu Vokal dan efek Spektrum](docs/demo.png)
-
-## Warna, efek, dan profil
-
-Klik kotak bernomor sesuai urutan zona dari kiri ke kanan. Geser pemilih warna atau ketik nilai HEX maupun RGB. Saat efek sedang aktif, perubahan bisa langsung terlihat di keyboard. Klik **Batal** untuk memulihkan palet sebelum diedit.
+![Flow on the tenth beat with the second zone highlighted](docs/demo.png)
 
 <details>
-<summary>Lihat pemilih warna</summary>
+<summary>Compare Color Shift on the same beat</summary>
 
-![Pemilih warna zona dengan bidang saturasi, kontrol hue, HEX, RGB dan palet cepat](docs/picker.png)
+![Color Shift with the four Sunset colors rotated by two positions](docs/color-shift.png)
 
 </details>
 
-| Pilihan | Cara kerjanya |
+### Choose which beats count
+
+**All beats** listens across the full range. Click one band to isolate it, then add any others you want. Click a selected band to remove it. Selecting all four bands or clearing the last one restores **All beats**.
+
+![Bass and High mids selected together](docs/combos.png)
+
+| Band | Frequency range |
 | --- | --- |
-| Static, Breath, Smooth | Menahan warna, mengatur terang secara perlahan, atau mengganti warna serentak. |
-| Wave, SmoothWave, Swipe | Menggeser spektrum atau palet dari satu sisi keyboard ke sisi lain. |
-| Lightning, Disco, Christmas | Menampilkan kilatan singkat atau pergantian warna dengan pola acak dan tematik. |
-| AmbientLight | Mengambil warna dari empat bagian layar utama. Coba 12 FPS dahulu. Konten yang dilindungi bisa terlihat hitam. |
-| Fade, Ripple | Meredupkan lampu saat tidak ada aktivitas atau membuat riak saat ada input. Di luar jendela KeyLit, riak dimulai dari tengah dan klik juga dapat memicu efek. |
-| Suhu GPU | Mengubah warna dari hijau ke merah sesuai suhu GPU NVIDIA. Memerlukan driver dengan NVML. |
-| Kustom | Memutar rangkaian warna dari JSON dengan durasi dan transisi sendiri. |
+| Bass | 20–180 Hz |
+| Low mids | 180–1,000 Hz |
+| High mids | 1,000–4,000 Hz |
+| Treble | 4,000–20,000 Hz |
 
-**Simpan pengaturan** lewat **Profil → Simpan profil**. Untuk memulihkannya, pilih nama profil dan klik **Gunakan**. Dua contoh tersedia di paket portabel dan folder `src`.
+There are 15 choices across the four bands. All zones share one beat detector. With **Bass + High mids**, a hit in either band can trigger the lights. Simultaneous hits count once. Lower **Sensitivity** if too many sounds trigger the effect.
 
-- [Borealis.json](src/Borealis.json) adalah profil Swipe. Buka lewat **Profil → Impor JSON**.
-- [Pendar Senja.json](src/Pendar%20Senja.json) adalah animasi empat langkah. Buka lewat **Kustom → Impor JSON**.
+## Colors, effects and profiles
 
-Profil dan efek bisa diekspor kembali. KeyLit juga menerima profil empat zona dan langkah efek JSON yang kompatibel dengan format 4JX. Pengaturan khusus KeyLit seperti sinkronisasi musik belum tentu dapat diputar oleh aplikasi lain.
+Select a numbered swatch to edit one zone or **All zones** to set the whole keyboard. Drag the color picker or enter HEX or RGB values. You can see changes live while an effect is running. Click **Apply** to keep the color or **Cancel** to restore the previous palette.
 
-## Kompatibilitas
+<details>
+<summary>View the color picker</summary>
 
-Target KeyLit 2.1 adalah **Windows 11 x64**, .NET Framework 4.8 atau lebih baru, dan keyboard RGB empat zona dengan salah satu kontroler ITE di bawah ini. Generasi mengikuti [daftar perangkat 4JX](https://github.com/4JX/L5P-Keyboard-RGB#usage). Varian laptop dengan nama sama bisa memakai keyboard yang berbeda.
+![Color picker with hue, saturation, HEX, RGB and preset swatches](docs/picker.png)
 
-| Generasi | LOQ | Legion dan Slim | Legion Pro |
+</details>
+
+| Effect | What it does |
+| --- | --- |
+| Static, Breath, Smooth | Hold a color, fade in and out, or cycle through colors together. |
+| Wave, SmoothWave, Swipe | Move a rainbow or a custom palette across the keyboard. |
+| Lightning, Disco, Christmas | Play short flashes, random colors or holiday patterns. |
+| AmbientLight | Sample four areas of the main display. Start at 12 FPS. Protected content may appear black. |
+| Fade, Ripple | Dim the lights when idle or trigger ripples on input. Outside KeyLit, ripples start in the center and can also respond to clicks. |
+| GPU Temperature | Map NVIDIA GPU temperature to a green-to-red scale. Requires an NVIDIA driver with NVML. |
+| Custom | Play a JSON sequence with custom colors, transitions and timing. |
+
+Open **Profiles** and choose **Save profile** to keep your settings. Select a saved profile and click **Load** to restore it. You can also import and export JSON.
+
+- [Borealis.json](src/Borealis.json) is a Swipe profile. Try **Profiles → Import JSON**.
+- [Sunset Glow.json](src/Sunset%20Glow.json) is a four-step animation. Try **Custom → Import JSON**.
+
+KeyLit reads compatible 4JX profiles and effect steps. Other apps may ignore KeyLit music settings. Older KeyLit profiles retain their colors and Bass selection. Retired filters fall back to **All beats** and per-zone frequency assignments are ignored. The original moving highlight opens as **Flow**. Profiles saved with the later rotating palette and band selection open as **Color Shift**.
+
+## Compatibility
+
+KeyLit targets **Windows 11 x64**, .NET Framework 4.8 or later and ITE four-zone RGB keyboards. The generation labels follow the [4JX device list](https://github.com/4JX/L5P-Keyboard-RGB#usage). Laptop variants with the same model name can have different keyboards.
+
+| Generation | LOQ | Legion and Slim | Legion Pro |
 | --- | --- | --- | --- |
 | 2020 | — | `C955` | `C955` |
 | 2021 | — | `C965` | `C965` |
@@ -69,63 +93,63 @@ Target KeyLit 2.1 adalah **Windows 11 x64**, .NET Framework 4.8 atau lebih baru,
 | 2023 | `C983` | `C984` | `C985` |
 | 2024 | `C993` | `C994` | `C995` |
 
-KeyLit memeriksa vendor `048D`, ID produk, HID usage page `FF89`, usage `00CC` dan panjang laporan fitur 33 byte. **LOQ 15IRX9 dengan ID `048D:C993` sudah diuji langsung.** Delapan ID lain telah melewati simulasi deteksi dan masih memerlukan pengujian di laptop fisik. Keyboard putih satu warna, RGB per tombol, serta kontroler di luar daftar belum didukung.
+KeyLit checks vendor `048D`, the product ID, HID usage page `FF89`, usage `00CC` and a 33-byte feature report. The **LOQ 15IRX9** with controller `048D:C993` has been tested on hardware. Detection for the other eight IDs has been tested with simulated devices only. White-only keyboards, per-key RGB and unlisted controllers are unsupported.
 
-### Jika lampu belum merespons
+### Troubleshooting
 
-- **Pratinjau saja** berarti KeyLit belum menemukan tepat satu kontroler yang sesuai. Arahkan kursor ke status untuk melihat alasannya. Hentikan pengendali RGB lain dan klik **Pindai ulang**.
-- **Menunggu Spotify** berarti aplikasi desktop belum terdeteksi. Putar musik di laptop atau coba **Semua audio**. Untuk memeriksa lampu tanpa audio, gunakan **Demo 120 BPM**.
-- **Sensor GPU NVIDIA tidak tersedia** hanya memengaruhi efek Suhu GPU. Pilih efek lain untuk melanjutkan.
+- **Preview only** means KeyLit could not find exactly one compatible controller. Hover over the status for details, close other RGB apps and click the rescan icon.
+- **Waiting for Spotify** means the desktop app has not been detected. Play music locally in Spotify or switch to **All audio**. Use **Demo 120 BPM** to try the lights without playing sound.
+- **NVIDIA GPU sensor unavailable** affects only **GPU Temperature**. Choose another effect to continue.
 
-Untuk melaporkan masalah, buka [Issues](https://github.com/aikokaii/KeyLit/issues) dan sertakan model laptop, versi Windows, versi KeyLit, ID kontroler, serta langkah untuk mengulangi masalah. Jangan sertakan nomor seri laptop.
+To report a problem, open an [issue](https://github.com/aikokaii/KeyLit/issues) with the laptop model, Windows and KeyLit versions, controller ID and steps to reproduce the problem. Leave out the laptop serial number.
 
-## Teknologi dan privasi
+## Technology and privacy
 
-| Komponen | Implementasi |
+| Component | Implementation |
 | --- | --- |
-| Antarmuka | C#, .NET Framework, WPF dan XAML. Ikon area notifikasi menggunakan Windows Forms. |
-| Kontrol keyboard | Windows SetupAPI dan HID melalui P/Invoke. [Devices.cs](src/Devices.cs) memuat daftar perangkat dan [Lights.cs](src/Lights.cs) mengirim warna empat zona. |
-| Musik | [Audio.cs](src/Audio.cs) memakai WASAPI loopback untuk audio aplikasi atau keluaran Windows. [Engine.cs](src/Engine.cs) menganalisis spektrum stereo dengan FFT, dan [Voice.cs](src/Voice.cs) memperkirakan bagian vokal. |
-| Animasi | [Motion.cs](src/Motion.cs) mengatur transisi, mengambil sampel warna layar dengan GDI dan membaca suhu lewat NVIDIA NVML jika tersedia. |
-| Profil | [Library.cs](src/Library.cs) membaca dan menulis JSON. Sesi dan koleksi disimpan di `%LOCALAPPDATA%\KeyLit`. |
+| Interface | C#, .NET Framework, WPF and XAML. The tray icon uses Windows Forms. |
+| Keyboard | Windows SetupAPI and HID through P/Invoke. [Devices.cs](src/Devices.cs) lists controllers and [Lights.cs](src/Lights.cs) sends four-zone colors. |
+| Music | [Audio.cs](src/Audio.cs) uses WASAPI loopback. [AutoBeat.cs](src/AutoBeat.cs) analyzes the stereo spectrum and [Engine.cs](src/Engine.cs) combines selected hits into a single beat stream. |
+| Effects | [Motion.cs](src/Motion.cs) handles transitions, GDI screen sampling and optional NVIDIA NVML temperature readings. |
+| Storage | [Library.cs](src/Library.cs) reads and writes JSON. Sessions and collections stay under `%LOCALAPPDATA%\KeyLit`. |
 
-Pemrosesan berlangsung di laptop. KeyLit tidak memakai mikrofon, meminta akun Spotify, atau menyimpan rekaman audio. AmbientLight hanya mengambil sampel warna layar saat efek dijalankan dan tidak menyimpan tangkapan layar. Untuk Fade dan Ripple di latar belakang, aplikasi membaca waktu aktivitas Windows dan perubahan posisi kursor.
+Audio processing stays on the laptop. KeyLit does not use the microphone, require a Spotify login or save audio recordings. AmbientLight samples colors only while active and saves no screenshots. Background Fade and Ripple use Windows activity timing and pointer movement.
 
-## Baris perintah
+## Command line
 
-Jalankan dari folder EXE di PowerShell. Dua perintah ini bisa dijalankan saat aplikasi terbuka dan tidak mengubah lampu.
+Run these commands in PowerShell from the EXE folder. They work while the app is open and leave the lights unchanged.
 
 ```powershell
 .\KeyLit.exe devices | Out-String
 .\KeyLit.exe list | Out-String
 ```
 
-Perintah `devices` mengembalikan kode 0 ketika kontroler terdeteksi dan 3 ketika hanya pratinjau yang tersedia.
+The `devices` command returns 0 for a detected controller and 3 for preview only.
 
-Tutup sesi KeyLit yang aktif sebelum menjalankan efek dari PowerShell. Pilih salah satu perintah berikut. Contoh JSON menggunakan tata letak ZIP portabel.
+Close the active session before starting an effect from PowerShell. Run one of the following commands at a time. The JSON examples use the portable ZIP layout.
 
 ```powershell
 .\KeyLit.exe set -e Wave -d Left -s 3 -b High
 .\KeyLit.exe set -e Static -c 30,200,255,46,100,235,170,95,255,251,70,140
 .\KeyLit.exe load-profile -p ".\Borealis.json"
-.\KeyLit.exe custom-effect -p ".\Pendar Senja.json"
+.\KeyLit.exe custom-effect -p ".\Sunset Glow.json"
 ```
 
-Opsi `--hide-window` menyembunyikan jendela di area notifikasi. Opsi `--save` menerima jalur JSON baru.
+Use `--hide-window` to run in the system tray. The `--save` option takes a new JSON file path.
 
-## Build dari source
+## Build from source
 
-Gunakan PowerShell di Windows x64 dengan .NET Framework 4.8, compiler `csc.exe` dalam `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319` dan pustaka WPF. Proyek ini tidak memerlukan C++, paket NuGet, atau akun pengembang Spotify.
+Use PowerShell on Windows x64 with .NET Framework 4.8, the compiler in `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319` and WPF. No C++, NuGet packages or Spotify developer account are required.
+
+Clone the repository or extract the source archive. Run this command from the directory containing the README.
 
 ```powershell
-git clone https://github.com/aikokaii/KeyLit.git
-Set-Location -LiteralPath .\KeyLit
 & .\src\build.ps1
 ```
 
-Jika mengunduh ZIP source dari GitHub, ekstrak dan jalankan perintah terakhir dari folder yang berisi README ini. Skrip [build.ps1](src/build.ps1) menghasilkan `outputs\KeyLit.exe`. Contoh JSON ada di folder `src`.
+The [build script](src/build.ps1) produces `outputs\KeyLit.exe` and runs the HID detection, audio, lighting, profile and UI checks. Tests cover all 15 band combinations, three music styles, quiet treble over loud bass, tempo, legacy profiles and JSON import. The build leaves the keyboard lighting unchanged.
 
-Build menjalankan tes deteksi HID, analisis audio, efek, impor JSON dan antarmuka tanpa mengubah lampu. Untuk mengulangi tes dari folder repo setelah build, jalankan perintah berikut.
+To repeat the tests and check access to a supported controller, run the following commands from the same directory.
 
 ```powershell
 Push-Location -LiteralPath .\src
@@ -137,10 +161,10 @@ try {
 }
 ```
 
-Tes tambahan `check-hid` memerlukan keyboard yang didukung dan memeriksa akses ke kontroler tanpa mengubah lampu. Argumen `rgb-trial` dan `live` pada program uji akan mengubah lampu fisik.
+The optional `check-hid` test opens the controller without writing to it. The separate `rgb-trial` and `live` tests change the physical lights.
 
-## Rilis dan referensi
+## Release and credits
 
-EXE v2.1.0 belum ditandatangani secara digital. Unduh dari [GitHub Releases](https://github.com/aikokaii/KeyLit/releases/tag/v2.1.0). Bandingkan hasil `Get-FileHash .\KeyLit.exe -Algorithm SHA256` dengan berkas [SHA256SUMS.txt](https://github.com/aikokaii/KeyLit/releases/download/v2.1.0/SHA256SUMS.txt) pada rilis yang sama.
+KeyLit v2.2.0 is unsigned. Windows may show a warning when you open the app. You can compare each download with [SHA256SUMS.txt](https://github.com/aikokaii/KeyLit/releases/download/v2.2.0/SHA256SUMS.txt) using `Get-FileHash -Algorithm SHA256` in PowerShell.
 
-Terima kasih kepada [4JX/L5P-Keyboard-RGB](https://github.com/4JX/L5P-Keyboard-RGB) untuk referensi [protokol dan ID kontroler](https://github.com/4JX/L5P-Keyboard-RGB/blob/6e54bd6/driver/src/lib.rs), ide efek, serta [format animasi JSON](https://github.com/4JX/L5P-Keyboard-RGB/blob/6e54bd6/app/src/manager/custom_effect.rs). KeyLit adalah proyek independen dengan implementasi C# untuk Windows.
+Thanks to [4JX/L5P-Keyboard-RGB](https://github.com/4JX/L5P-Keyboard-RGB) for the [protocol and controller IDs](https://github.com/4JX/L5P-Keyboard-RGB/blob/6e54bd6/driver/src/lib.rs), effect ideas and [JSON animation format](https://github.com/4JX/L5P-Keyboard-RGB/blob/6e54bd6/app/src/manager/custom_effect.rs). KeyLit is an independent C# implementation for Windows.

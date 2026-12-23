@@ -51,7 +51,7 @@ namespace KeyLit {
             var original=(int[])opt.Current.Clone();int prev=opt.Palette;var priorCustom=opt.Custom;
             int start=original[Math.Max(0,zone)],chosen=start;
             double h,s,v;ColorMath.Split(start,out h,out s,out v);
-            var stack=new StackPanel();var w=Panel(zone<0?"Semua zona":"Warna zona "+(zone+1),396,stack);
+            var stack=new StackPanel();var w=Panel(zone<0?"All zones":"Color for zone "+(zone+1),396,stack);
             var square=new Grid{Height=176,Cursor=Cursors.Cross,ClipToBounds=true};
             var sv=new LinearGradientBrush(Colors.White,Colors.Red,0);
             square.Background=sv;
@@ -74,13 +74,13 @@ namespace KeyLit {
             }
             stack.Children.Add(fields);
             var colors=Row(2);
-            var cancel=ActionButton("Awal",delegate{});
-            var current=ActionButton("Pilihan",delegate{});
+            var cancel=ActionButton("Original",delegate{});
+            var current=ActionButton("Selected",delegate{});
             colors.Children.Add(cancel);colors.Children.Add(current);stack.Children.Add(colors);
             cancel.Background=Hex(start);cancel.Foreground=Contrast(start);
-            cancel.ToolTip="Pilih kembali warna awal";
+            cancel.ToolTip="Restore the original color";
             var shortcuts=Row(10);
-            var done=ActionButton("Terapkan",delegate {w.DialogResult=true;},true);done.IsDefault=true;
+            var done=ActionButton("Apply",delegate {w.DialogResult=true;},true);done.IsDefault=true;
             bool syncing=false;
             Action<int> paint=delegate(int except){
                 syncing=true;
@@ -101,7 +101,7 @@ namespace KeyLit {
             Action<int> pick=delegate(int c){chosen=c;ColorMath.Split(c,out h,out s,out v);paint(-1);};
             cancel.Click+=delegate{pick(start);};
             current.Click+=delegate {try{Clipboard.SetText("#"+chosen.ToString("X6"));}catch{}};
-            current.ToolTip="Salin kode HEX";
+            current.ToolTip="Copy HEX code";
             foreach(int c in new[]{0xff3b47,0xff8a23,0xffdf36,0x50e775,0x21e5d6,0x277bff,0xa65bff,0xff4ebe,0xffffff,0}){
                 int val=c;var b=ActionButton("",delegate{pick(val);});
                 b.Height=28;b.Padding=new Thickness(0);b.Background=Hex(c);b.ToolTip="#"+val.ToString("X6");shortcuts.Children.Add(b);
@@ -137,7 +137,7 @@ namespace KeyLit {
                     chosen=c;ColorMath.Split(c,out h,out s,out v);paint(k);
                 };
             }
-            var bottom=Row(2);bottom.Children.Add(ActionButton("Batal",delegate {w.Close();}));bottom.Children.Add(done);stack.Children.Add(bottom);
+            var bottom=Row(2);bottom.Children.Add(ActionButton("Cancel",delegate {w.Close();}));bottom.Children.Add(done);stack.Children.Add(bottom);
             w.Loaded+=delegate{paint(-2);};
             if(testing||smokeTest){
                 w.Dispatcher.BeginInvoke(new Action(delegate{

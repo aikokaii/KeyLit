@@ -25,7 +25,7 @@ namespace KeyLit {
         public void Start() {
             if(Running)return;
             stop.Reset();Failed=false;Device=null;Writes=0;
-            Now=new Signal("Menghubungkan…","Memeriksa kontroler RGB");
+            Now=new Signal("Connecting…","Checking RGB controller");
             Running=true;
             thread=new Thread(Run); thread.IsBackground=true;
             thread.SetApartmentState(ApartmentState.MTA);
@@ -38,9 +38,9 @@ namespace KeyLit {
         }
         static string Hint(Exception e) {
             var w=e as Win32Exception;
-            if(w!=null)return "Windows "+w.NativeErrorCode+"  ·  Tutup aplikasi RGB lain";
+            if(w!=null)return "Windows "+w.NativeErrorCode+"  ·  Close other RGB apps";
             if(e is InvalidOperationException) return e.Message;
-            return "Kode 0x"+e.HResult.ToString("X8");
+            return "Error 0x"+e.HResult.ToString("X8");
         }
         void Run() {
             try {
@@ -67,7 +67,7 @@ namespace KeyLit {
                                     }
                                 } catch(Exception e) {
                                     Failed=true;
-                                    Now=new Signal("Efek dihentikan",scene==13?"Sensor GPU NVIDIA tidak tersedia":Hint(e));
+                                    Now=new Signal("Effect stopped",scene==13?"NVIDIA GPU sensor unavailable":Hint(e));
                                     return;
                                 }
                                 if(opt.Scene==0&&hasOutput){lights.Paint(opt.Render(new Detector()));hasOutput=false;}
@@ -77,7 +77,7 @@ namespace KeyLit {
                             int pid=src==0?Audio.Spotify():0;
                             if(src==0 && pid==0) {
                                 if(hasOutput) { lights.Paint(opt.Render(new Detector())); hasOutput=false; }
-                                Now=new Signal("Menunggu Spotify","Buka aplikasi Spotify di laptop");
+                                Now=new Signal("Waiting for Spotify","Open the Spotify desktop app");
                                 stop.WaitOne(350);continue;
                             }
                             Audio audio=null;
@@ -86,9 +86,9 @@ namespace KeyLit {
                                 var dsp=new Detector();
                                 long begin=timer.ElapsedMilliseconds, testAt=begin+1200, next=begin, packet=begin;
                                 int simulated=0;
-                                Now=new Signal("Menunggu audio",src==0?"Putar lagu di laptop ini":"Putar suara di perangkat ini");
+                                Now=new Signal("Waiting for audio",src==0?"Play a song on this laptop":"Play audio on this device");
                                 while(!stop.WaitOne(0)&&src==opt.Source&&opt.Scene==0) {
-                                    dsp.Mode=opt.Filter;
+                                    dsp.Selection=opt.Selection;
                                     if(src==2) {
                                         if(stop.WaitOne(8)) break;
                                         int due=(int)((timer.ElapsedMilliseconds-begin)*48-simulated);
@@ -109,30 +109,28 @@ namespace KeyLit {
                                     if(ms<next) continue;
                                     next=ms+36; // cap updates to <28 per second
                                     var rgb=opt.Render(dsp);
-                                    string route=src==0?"Spotify":src==2?"Demo 120 BPM":audio.DefaultOnly?"Output utama":"Semua audio";
-                                    string title=dsp.Active?(src==2?"Demo 120 BPM":"Mengikuti audio"):dsp.HasAudio?"Menunggu ketukan":"Menunggu audio";
-                                    string detail=dsp.Active?(src==2?"Simulasi":"Ketukan")+"  ·  "+dsp.Beats+"  ·  "+Options.Filters[dsp.Mode]
-                                       :dsp.HasAudio?"Filter aktif  ·  "+Options.Filters[dsp.Mode]
-                                       :src==0?"Putar lagu di Spotify desktop":src==2?"Simulasi tanpa suara":"Putar suara di laptop";
-                                    if(src==1&&audio.DefaultOnly) detail=route+"  ·  "+(dsp.Active?dsp.Beats+" ketukan":"Menunggu suara");
-                                    if(dsp.Mode==2) {
-                                        title=dsp.Active?"Mengikuti vokal":dsp.HasAudio?"Menunggu vokal":"Menunggu audio";
-                                        detail=src==2?"Simulasi vokal tanpa suara":dsp.Active?route+"  ·  Vokal":dsp.HasAudio?"Mencari pola suara manusia":detail;
-                                    }
+                                    string route=src==0?"Spotify":src==2?"Demo 120 BPM":audio.DefaultOnly?"Default output":"All audio";
+                                    string title=dsp.Active?(src==2?"Demo 120 BPM":"Syncing to music"):dsp.HasAudio?"Waiting for beats":"Waiting for audio";
+                                    if(dsp.Active && dsp.Tempo>0 && src!=2)title+="  ·  "+dsp.Tempo+" BPM";
+                                    string detail=BeatBands.Label(dsp.Selection)+"  ·  "+dsp.Beats+(dsp.Beats==1?" beat":" beats");
+                                    if(!dsp.HasAudio&&!dsp.Active)
+                                        detail=src==2?"Silent demo":src==0?"Play a song in the Spotify desktop app":"Play audio on your laptop";
+                                    else if(src==1&&audio.DefaultOnly)detail=route+"  ·  "+BeatBands.Label(dsp.Selection);
                                     var signal=new Signal(title,detail);
                                     signal.RGB=rgb;signal.Bars=(double[])dsp.Bands.Clone();
                                     signal.Hits=dsp.Beats;signal.Sound=dsp.Active;
                                     if(stop.WaitOne(0)||opt.Scene!=0||src!=opt.Source)break;
+                                    if(dsp.Selection!=opt.Selection)continue;
                                     try {
-                                        if(dsp.Active || lights.Writes>0) lights.Paint(rgb);
+                                        lights.Paint(rgb);
                                         hasOutput=dsp.Active;
                                     }
-                                    catch(Exception e) { Failed=true;Now=new Signal("RGB terputus",Hint(e));return; }
+                                    catch(Exception e) { Failed=true;Now=new Signal("RGB disconnected",Hint(e));return; }
                                     Writes=lights.Writes; Now=signal;
                                 }
                             } catch(Exception e) {
                                 if(hasOutput) { lights.Paint(opt.Render(new Detector())); hasOutput=false; }
-                                Now=new Signal("Audio belum tersambung","Mencoba lagi  ·  0x"+e.HResult.ToString("X8"));
+                                Now=new Signal("Audio unavailable","Retrying  ·  0x"+e.HResult.ToString("X8"));
                                 stop.WaitOne(650);
                             } finally {if(audio!=null)audio.Dispose();}
                         }
@@ -140,11 +138,11 @@ namespace KeyLit {
                         bool touched=lights.Writes>0;
                         lights.Rest();
                         Writes=lights.Writes;
-                        if(!Failed) Now=new Signal("Sinkronisasi berhenti",
-                            !touched?"Lampu tidak diubah":saved?"Profil awal dipulihkan":"Putih redup  ·  Fn + Spasi untuk ganti");
+                        if(!Failed) Now=new Signal("Sync stopped",
+                            !touched?"Lights unchanged":saved?"Original profile restored":"Dim white  ·  Press Fn + Space to change");
                     }
                 }
-            } catch(Exception e) {Failed=true;Now=new Signal("Periksa keyboard",Hint(e));}
+            } catch(Exception e) {Failed=true;Now=new Signal("Check your keyboard",Hint(e));}
             finally {Running=false;}
         }
     }

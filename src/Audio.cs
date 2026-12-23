@@ -128,7 +128,7 @@ namespace KeyLit {
                 Marshal.WriteInt32(blob.Data,8,exclude?1:0); // include Spotify's tree, or exclude only KeyLit
                 Guid iid=typeof(IAudioClient).GUID;
                 Marshal.ThrowExceptionForHR(ActivateAudioInterfaceAsync(@"VAD\Process_Loopback",ref iid,ref blob,done,out op));
-                if(!done.Done.WaitOne(4000)) throw new TimeoutException("Aktivasi audio terlalu lama");
+                if(!done.Done.WaitOne(4000)) throw new TimeoutException("Audio activation timed out");
                 if(done.Error!=null) throw done.Error;
                 return done.Client;
             } finally {

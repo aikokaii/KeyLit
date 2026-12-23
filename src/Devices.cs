@@ -24,7 +24,7 @@ namespace KeyLit {
             new Controller(0xC995,"Legion Pro",2024)
         };
         public string Id {get {return "048D:"+Product.ToString("X4");}}
-        public string Detail {get {return "ITE "+Id+"  ·  FF89:00CC  ·  33 byte  ·  RGB 4 zona";}}
+        public string Detail {get {return "ITE "+Id+"  ·  FF89:00CC  ·  33 bytes  ·  4-zone RGB";}}
         public static string List() {
             return string.Join(Environment.NewLine,Array.ConvertAll(Known,c=>c.Id+"  "+c.Series+" "+c.Year));
         }
@@ -69,8 +69,8 @@ namespace KeyLit {
         public Detection(Controller device) {Device=device;Message=device.Detail;}
         public Detection(string error) {Message=error;}
         public string Report() {
-            return (Device==null?"Pratinjau saja":Device.Model())+Environment.NewLine+Message+
-                Environment.NewLine+"Kontroler RGB 4 zona yang didukung"+Environment.NewLine+Controller.List();
+            return (Device==null?"Preview only":Device.Model())+Environment.NewLine+Message+
+                Environment.NewLine+"Supported 4-zone RGB controllers"+Environment.NewLine+Controller.List();
         }
     }
 }

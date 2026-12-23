@@ -42,7 +42,7 @@ namespace KeyLit {
             for(int i=0;i<sceneKeys.Length;i++){
                 int ix=i;
                 var b=new WButton {Padding=new Thickness(0),Height=32,Margin=new Thickness(0,1,0,1),ToolTip=Motion.Tips[i]};
-                var row=new StackPanel{Orientation=Orientation.Horizontal,Width=141};
+                var row=new StackPanel{Orientation=Orientation.Horizontal,Width=160,Margin=new Thickness(8,0,0,0)};
                 for(int k=0;k<4;k++) row.Children.Add(new Rectangle{Width=4,Height=i==0?new[]{6,14,10,17}[k]:13,RadiusX=1.5,RadiusY=1.5,Margin=new Thickness(0,0,2,0),Fill=Hex(accents[i][k]),VerticalAlignment=VerticalAlignment.Center});
                 row.Children.Add(new TextBlock{Text=Motion.Names[i],FontSize=14,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(10,0,0,0)});
                 System.Windows.Automation.AutomationProperties.SetName(b,Motion.Names[i]);
@@ -50,8 +50,8 @@ namespace KeyLit {
                 list.Children.Add(b);sceneKeys[i]=b;
                 if(ix==0||ix==13)list.Children.Add(new Rectangle{Height=1,Margin=new Thickness(8,5,8,5),Fill=BrushOf("#343842")});
             }
-            C("Direction").ItemsSource=new[]{"Ke kiri","Ke kanan"};
-            C("Swipe").ItemsSource=new[]{"Change · Geser","Fill · Isi"};
+            C("Direction").ItemsSource=new[]{"Left","Right"};
+            C("Swipe").ItemsSource=new[]{"Change","Fill"};
             C("Swipe").SelectionChanged+=delegate {Adjust();};
             C("Direction").SelectionChanged+=delegate {Adjust();};
             Find<CheckBox>("Black").Click+=delegate {Adjust();};
@@ -61,17 +61,17 @@ namespace KeyLit {
             B("ImportClip").Click+=delegate{Try(delegate{
                 var file=PickFile(false,"");if(file==null)return;
                 var clip=Library.ParseClip(Library.Read(file));
-                if(clip.name=="Efek kustom")clip.name=FilePath.GetFileNameWithoutExtension(file);
+                if(clip.name=="Custom effect")clip.name=FilePath.GetFileNameWithoutExtension(file);
                 string path=Library.SafeName(clip.name,true);
-                if(File.Exists(path)&&!Yes("Ganti efek "+clip.name+"?"))return;
+                if(File.Exists(path)&&!Yes("Replace effect "+clip.name+"?"))return;
                 Library.Save(path,Library.Text(clip));opt.Track=clip;LoadClips();
             });};
             B("ExportClip").Click+=delegate{Try(delegate{
-                string f=PickFile(true,"Efek KeyLit");if(f!=null)Library.Save(f,Library.Text(opt.Track));
+                string f=PickFile(true,"KeyLit effect");if(f!=null)Library.Save(f,Library.Text(opt.Track));
             });};
             B("RemoveClip").Click+=delegate{Try(delegate{
                 int i=C("Tracks").SelectedIndex-1;
-                if(i<0||i>=clips.Length||!Yes("Hapus efek "+opt.Track.name+" dari koleksi lokal?"))return;
+                if(i<0||i>=clips.Length||!Yes("Delete effect "+opt.Track.name+" from the local library?"))return;
                 File.Delete(clips[i]);opt.Track=Clip.Example();LoadClips();
             });};
             C("Tracks").SelectionChanged+=delegate{
@@ -119,8 +119,8 @@ namespace KeyLit {
             bool use=Motion.UsesColor(f);
             palette.IsEnabled=use;B("Global").IsEnabled=use;
             foreach(var c in chips)c.IsEnabled=use;
-            T("SwatchHint").Text=use?"Klik kotak untuk satu zona atau bilah untuk semua.":"Efek ini menentukan warnanya sendiri.";
-            T("FixedNote").Text=f==13?"Skala warna pada 34, 50, 66 dan 82 °C.":"Sesuaikan warna dengan HEX, RGB, atau pemilih warna.";
+            T("SwatchHint").Text=use?"Select a zone or use the bar to set all four colors.":"This effect sets its own colors.";
+            T("FixedNote").Text=f==13?"Color scale at 34, 50, 66 and 82 °C.":"Use HEX, RGB or the color picker to edit a zone.";
             syncing=false;
             Adjust();UpdateColors();ResetPreview();Button(player.Running);
             if(!player.Running)Idle();
@@ -132,8 +132,8 @@ namespace KeyLit {
             opt.Direction=Math.Max(0,C("Direction").SelectedIndex);opt.Swipe=Math.Max(0,C("Swipe").SelectedIndex);
             opt.Clear=Find<CheckBox>("Black").IsChecked==true;
             Show("Black",opt.Swipe==1);
-            T("SpeedName").Text=opt.Scene==11?"Jeda sebelum redup":"Kecepatan";
-            T("SpeedValue").Text=opt.Scene==11?(20/opt.Speed)+" detik":opt.Speed+" / "+Motion.MaxSpeed(opt.Scene);
+            T("SpeedName").Text=opt.Scene==11?"Fade delay":"Speed";
+            T("SpeedValue").Text=opt.Scene==11?(20/opt.Speed)+" s":opt.Speed+" / "+Motion.MaxSpeed(opt.Scene);
             T("FpsText").Text=opt.Rate+" FPS";T("BoostText").Text=opt.Boost+"%";
         }
         void Fixed(){
@@ -155,7 +155,7 @@ namespace KeyLit {
         }
         void CopySettings(Options o){
             opt.Palette=o.Palette;opt.Custom=o.Custom;opt.Brightness=o.Brightness;opt.Source=o.Source;opt.Style=o.Style;
-            opt.Filter=o.Filter;opt.Sensitivity=o.Sensitivity;opt.Speed=o.Speed;opt.Direction=o.Direction;
+            opt.Selection=o.Selection;opt.Sensitivity=o.Sensitivity;opt.Speed=o.Speed;opt.Direction=o.Direction;
             opt.Swipe=o.Swipe;opt.Clear=o.Clear;opt.Rate=o.Rate;opt.Boost=o.Boost;opt.Track=o.Track;opt.Scene=o.Scene;
         }
         void Apply(Options o){
@@ -167,7 +167,7 @@ namespace KeyLit {
         void Try(Action act){
             try{act();}catch(Exception e){
                 if(testing||smokeTest)throw;
-                MessageBox.Show("Pengaturan tidak dapat diterapkan.\n"+e.Message,"KeyLit",MessageBoxButton.OK,MessageBoxImage.Warning);
+                MessageBox.Show("Could not apply settings.\n"+e.Message,"KeyLit",MessageBoxButton.OK,MessageBoxImage.Warning);
             }
         }
         bool Yes(string s){return MessageBox.Show(s,"KeyLit",MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes;}
@@ -179,51 +179,51 @@ namespace KeyLit {
         void TrackDetail(){
             int i=C("Tracks").SelectedIndex;
             B("RemoveClip").IsEnabled=i>=1&&i<=clips.Length;
-            T("TrackInfo").Text=opt.Track.effect_steps.Length+" langkah  ·  "+(opt.Track.Length/1000.0).ToString("0.##")+" detik  ·  "+(opt.Track.should_loop?"Berulang":"Sekali");
+            T("TrackInfo").Text=opt.Track.effect_steps.Length+(opt.Track.effect_steps.Length==1?" step":" steps")+"  ·  "+(opt.Track.Length/1000.0).ToString("0.##")+" s  ·  "+(opt.Track.should_loop?"Loop":"Play once");
             ResetPreview();if(!player.Running&&opt.Scene==14)Idle();
         }
         void LoadClips(){
             syncing=true;clips=testing?new string[0]:Library.Items(true);
-            var labels=clips.Select(p=>FilePath.GetFileNameWithoutExtension(p)).ToList();labels.Insert(0,"Aurora Drift · bawaan");
+            var labels=clips.Select(p=>FilePath.GetFileNameWithoutExtension(p)).ToList();labels.Insert(0,"Aurora Drift · built-in");
             int i=labels.FindIndex(1,n=>n==opt.Track.name);
             if(i<0&&Library.Text(opt.Track)==Library.Text(Clip.Example()))i=0;
-            if(i<0){i=labels.Count;labels.Add(opt.Track.name+" · profil");}
+            if(i<0){i=labels.Count;labels.Add(opt.Track.name+" · profile");}
             C("Tracks").ItemsSource=labels;C("Tracks").SelectedIndex=i;syncing=false;TrackDetail();
         }
         void Profiles(){
-            var body=new StackPanel();var win=Panel("Profil cahaya",432,body);
-            var title=Field(388,"Nama profil");title.MaxLength=60;
+            var body=new StackPanel();var win=Panel("Lighting profiles",432,body);
+            var title=Field(388,"Profile name");title.MaxLength=60;
             var names=new ComboBox{Height=38};
             string[] files=Library.Items(false);
             names.ItemsSource=files.Select(p=>FilePath.GetFileNameWithoutExtension(p)).ToList();
             names.SelectionChanged+=delegate {if(names.SelectedIndex>=0)title.Text=(string)names.SelectedItem;};
-            body.Children.Add(Label(files.Length==0?"Belum ada profil lokal":"Profil tersimpan"));
+            body.Children.Add(Label(files.Length==0?"No saved profiles yet":"Saved profiles"));
             body.Children.Add(names);names.IsEnabled=files.Length>0;if(files.Length>0)names.SelectedIndex=0;
-            var row=Row(2);var open=ActionButton("Gunakan",delegate { Try(delegate {
+            var row=Row(2);var open=ActionButton("Load",delegate { Try(delegate {
                 var o=Library.Parse(Library.Read(files[names.SelectedIndex]));Apply(o);win.Close();
             });},true);
-            var del=ActionButton("Hapus",delegate {Try(delegate{
-                if(!Yes("Hapus profil "+names.SelectedItem+"?"))return;
+            var del=ActionButton("Delete",delegate {Try(delegate{
+                if(!Yes("Delete profile "+names.SelectedItem+"?"))return;
                 File.Delete(files[names.SelectedIndex]);win.Close();
             });});
             open.IsEnabled=del.IsEnabled=files.Length>0;row.Children.Add(open);row.Children.Add(del);body.Children.Add(row);
-            body.Children.Add(Label("Simpan pengaturan saat ini sebagai"));body.Children.Add(title);
-            var save=ActionButton("Simpan profil",delegate{Try(delegate{
+            body.Children.Add(Label("Save current settings as"));body.Children.Add(title);
+            var save=ActionButton("Save profile",delegate{Try(delegate{
                 string path=Library.SafeName(title.Text,false);
-                if(File.Exists(path)&&!Yes("Timpa profil "+title.Text+"?"))return;
+                if(File.Exists(path)&&!Yes("Overwrite profile "+title.Text+"?"))return;
                 Library.Save(path,Library.Profile(opt,title.Text.Trim()));win.Close();
             });});save.Margin=new Thickness(0,10,0,8);body.Children.Add(save);
             var backup=Row(2);
-            backup.Children.Add(ActionButton("Impor JSON",delegate{Try(delegate{
+            backup.Children.Add(ActionButton("Import JSON",delegate{Try(delegate{
                 string p=PickFile(false,"");if(p==null)return;
                 Apply(Library.Parse(Library.Read(p)));win.Close();
             });}));
-            backup.Children.Add(ActionButton("Ekspor JSON",delegate{Try(delegate{
+            backup.Children.Add(ActionButton("Export JSON",delegate{Try(delegate{
                 string p=PickFile(true,"KeyLit");if(p==null)return;
                 Library.Save(p,Library.Profile(opt,FilePath.GetFileNameWithoutExtension(p)));win.Close();
             });}));
             body.Children.Add(backup);
-            body.Children.Add(Label("Klik Simpan profil untuk menambahkan hasil impor."));
+            body.Children.Add(Label("After importing, use Save profile to keep a local copy."));
             if(smokeTest) {
                 win.Opacity=0;
                 win.Loaded+=delegate{win.Dispatcher.BeginInvoke(new Action(delegate{win.Close();}),System.Windows.Threading.DispatcherPriority.ApplicationIdle);};
